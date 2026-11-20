@@ -1,7 +1,12 @@
 import express from "express";
 import cors from "cors";
-//import dotev from "dotenv";
-//dotev.config();
+import dotenv from "dotenv";
+import connectDB from "./db.js";
+import Student from "./models/student.js";
+
+dotenv.config();
+connectDB();
+
 const port=process.env.PORT || 3000;
 const app=express();
 const userData=[
@@ -57,7 +62,7 @@ app.get("/user/:id", (req, res) => {
             message: "User not found"
         });
 
-    } catch (err) {
+    } catch (err) { vd
         console.error("Error:", err.message);
 
         return res.status(500).json({
@@ -145,6 +150,46 @@ app.post("/login",(req,res)=>{
     }
 });
 
-app.listen(port,()=>{
-    console.log(`Server is running on port ${port}`);
+app.post("/test-db",async (req,res)=>{
+    try {
+        const student=await Student.create({
+            name:"Rahul Sharma",
+            email:"rahul.sharma@gmail.com",
+            course:"Computer Science"
+        });
+        res.status(201).json({
+            message:"Student created successfully",
+            data: student
+        });
+    } catch (error) {
+        res.status(500).json({
+            message:error.message
+        });
+    }
 });
+
+app.get("/test-db",async (req,res)=>{
+    try {
+        const students=await Student.find();
+        res.status(200).json(students);
+    }
+    catch(error){
+        res.status(500).json({
+            message:error.message
+        });
+    }
+});
+
+const startServer = async () => {
+    try {
+        await connectDB();
+
+        app.listen(port, () => {
+            console.log(`Server is running on port ${port}`);
+        });
+    } catch (error) {
+        console.error("Server startup failed:", error.message);
+    }
+};
+
+startServer();
